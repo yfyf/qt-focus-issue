@@ -1,0 +1,7 @@
+*.o
+*.stash
+Makefile
+moc_*
+demo
+plugins/
+qrc_demo.cpp
