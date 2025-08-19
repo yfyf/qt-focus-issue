@@ -9,7 +9,7 @@ Managed to reproduce this issue with Qt 6.8.1 and 6.9.1.
 
 # Dependencies
 
-The usual Qt build tools + qtwebengine.
+The usual Qt build tools.
 
 A nix flake with a devShell is provided, use `nix develop` to enable it.
 
@@ -37,28 +37,21 @@ The logs upon running should say:
 
      $./demo
     CustomInputContext created
-    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x21043f0)
-    === CustomInputContext::setFocusObject() called with: QtWebEngineCore::RenderWidgetHostViewQtDelegateItem(0x2104080)
-
-    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x21043f0)
-    qApp->focusObject() ==  QQuickWidget(0x21043f0)
-    Web page loaded, clearing webView focus.
-    === CustomInputContext::setFocusObject() called with: QObject(0x0)
-    webView focus cleared.
-    qApp->focusObject() ==  QQuickWidget(0x21043f0)
-    Setting webView focus
-    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x21043f0)
-    === CustomInputContext::setFocusObject() called with: QtWebEngineCore::RenderWidgetHostViewQtDelegateItem(0x2104080)
-    webView focus set.
-    qApp->focusObject() ==  QQuickWidget(0x21043f0)
-
+    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x7fffe00069d0)
+    === CustomInputContext::setFocusObject() called with: QQuickTextInput(0x63da90)
+    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x7fffe00069d0)
+    qApp->focusObject() ==  QQuickWidget(0x7fffe00069d0)
+    === CustomInputContext::setFocusObject() called with: QWidget(0x7ffffffe3c90)
+    view focus cleared.
+    qApp->focusObject() ==  QWidget(0x7ffffffe3c90)
+    Setting view focus
+    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x7fffe00069d0)
+    === CustomInputContext::setFocusObject() called with: QQuickTextInput(0x63da90)
+    view focus set.
+    qApp->focusObject() ==  QQuickWidget(0x7fffe00069d0)
 
 **The main issue is that the object passed to `CustomInputContext::setFocusObject`
 does not match the final reported `qApp->focusObject()`!**
-
-Curiously, the initial `webView->clearFocus()` seems to already cause a divergence, since
-`CustomInputContext::setFocusObject` is called with a null `QObject`, whereas `qApp->focusObject()`
-remains at `QQuickWidget`.
 
 Also curiously, unfocusing and focusing the window causes the situation to
 "recover":
@@ -66,9 +59,9 @@ Also curiously, unfocusing and focusing the window causes the situation to
     # alt-tab to unfocus the window
     === CustomInputContext::setFocusObject() called with: QObject(0x0)
     # alt-tab to refocus the window
-    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x21043f0)
-    === CustomInputContext::setFocusObject() called with: QtWebEngineCore::RenderWidgetHostViewQtDelegateItem(0x2104080)
-    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x21043f0)
+    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x7fffe00069d0)
+    === CustomInputContext::setFocusObject() called with: QQuickTextInput(0x63da90)
+    === CustomInputContext::setFocusObject() called with: QQuickWidget(0x7fffe00069d0)
 
 Notice the `setFocusObject` is now set to `QQuickWidget`, which matches the
 `qApp->focusObject()`.
