@@ -1,6 +1,8 @@
 TEMPLATE = app
 TARGET = demo
-QT += widgets webenginewidgets
+QT += qml quick widgets quickwidgets webenginewidgets
+
+
 
 SOURCES += main.cpp
 
@@ -8,4 +10,5 @@ RESOURCES += \
     demo.qrc
 
 OTHER_FILES += \
-    form.html
+    form.html \
+    view.qml

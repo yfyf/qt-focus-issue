@@ -4,7 +4,7 @@
 #include <QFile>
 #include <QUrl>
 #include <QVBoxLayout>
-#include <QWebEngineView>
+#include <QQuickWidget>
 #include <QWidget>
 
 
@@ -24,33 +24,32 @@ int main(int argc, char *argv[])
     mainWidget.resize(200, 200);
     mainWidget.show();
 
-    QWebEngineView *webView = new QWebEngineView;
-    layout->addWidget(webView);
+    QString viewQml = QString("qrc:/%2").arg("view.qml");
 
-    QString htmlPath = QString("qrc:/%2").arg("form.html");
-    QObject::connect(webView, &QWebEngineView::loadFinished, [&webView](bool ok) {
-        if (ok) {
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-            qDebug() << "Web page loaded, clearing webView focus.";
-            webView->clearFocus();
-            qDebug() << "webView focus cleared.";
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-            qDebug() << "Setting webView focus";
-            webView->setFocus();
-            qDebug() << "webView focus set.";
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-        } else {
-            qDebug() << "Web page failed to load.";
-        }
+    QQuickWidget *view = new QQuickWidget;
+    QObject::connect(view, &QQuickWidget::statusChanged, [&](QQuickWidget::Status status) {
+        qDebug() << "~~ statusChanged, status==" << status;
     });
 
-    // uncomment to show what focusObjectChanged events are emitted
-    //QObject::connect(qApp, &QGuiApplication::focusObjectChanged, [](QObject *focusObject) {
-    //    qDebug() << "~~ focusObjectChanged signal with focusObject==" << focusObject;
-    //});
+    view->setSource(viewQml);
+    layout->addWidget(view);
+    view->show();
 
+    qDebug() << "view->status() == " << view->status();
+    qDebug() << "qApp->focusObject() == " << qApp->focusObject();
+    view->clearFocus();
+    qDebug() << "view focus cleared.";
+    qDebug() << "qApp->focusObject() == " << qApp->focusObject();
+    qDebug() << "Setting view focus";
+    qDebug() << "view->status() == " << view->status();
+    view->setFocus();
+    qDebug() << "view focus set.";
+    qDebug() << "qApp->focusObject() == " << qApp->focusObject();
 
-    webView->load(htmlPath);
+    QObject::connect(qApp, &QGuiApplication::focusObjectChanged, [](QObject *focusObject) {
+        qDebug() << "~~ focusObjectChanged focusObject==" << focusObject;
+        qDebug() << "~~ focusObjectChanged qApp->focusObject()==" << qApp->focusObject();
+    });
 
     return app.exec();
 }

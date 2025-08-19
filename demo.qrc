@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>form.html</file>
+        <file>view.qml</file>
     </qresource>
 </RCC>
