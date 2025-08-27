@@ -10,8 +10,6 @@
 
 int main(int argc, char *argv[])
 {
-    qputenv("QT_IM_MODULE", QByteArray("custom"));
-
     QApplication app(argc, argv);
 
     QWidget mainWidget;
@@ -28,27 +26,14 @@ int main(int argc, char *argv[])
     layout->addWidget(webView);
 
     QString htmlPath = QString("qrc:/%2").arg("form.html");
-    QObject::connect(webView, &QWebEngineView::loadFinished, [&webView](bool ok) {
-        if (ok) {
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-            qDebug() << "Web page loaded, clearing webView focus.";
-            webView->clearFocus();
-            qDebug() << "webView focus cleared.";
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-            qDebug() << "Setting webView focus";
-            webView->setFocus();
-            qDebug() << "webView focus set.";
-            qDebug() << "qApp->focusObject() == " << qApp->focusObject();
-        } else {
-            qDebug() << "Web page failed to load.";
-        }
+
+    QObject::connect(qApp->inputMethod(), &QInputMethod::anchorRectangleChanged, [&]() {
+        qDebug() << "~~ anchorRectangleChanged: " << qApp->inputMethod()->anchorRectangle();
     });
 
-    // uncomment to show what focusObjectChanged events are emitted
-    //QObject::connect(qApp, &QGuiApplication::focusObjectChanged, [](QObject *focusObject) {
-    //    qDebug() << "~~ focusObjectChanged signal with focusObject==" << focusObject;
-    //});
-
+    QObject::connect(qApp->inputMethod(), &QInputMethod::cursorRectangleChanged, [&]() {
+        qDebug() << "~~ cursorRectangleChanged: " << qApp->inputMethod()->cursorRectangle();
+    });
 
     webView->load(htmlPath);
 
