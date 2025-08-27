@@ -31,5 +31,5 @@ Start the demo app and perform the steps below while observing the logs:
 4. Press TAB again to focus the Button
 5. Press Shift+TAB to focus back to the input field
 
-Observe that after Steps 1-5 anchorRectangleChanged and cursorRectangleChanged
-events are logged. However, after Step 6 no event is logged.
+Observe that after Steps 1-4 anchorRectangleChanged and cursorRectangleChanged
+events are logged. However, after Step 5 no event is logged.
